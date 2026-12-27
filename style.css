@@ -130,3 +130,22 @@ nav button svg,#vertical svg{width:54%;height:54%}
  #hints .desktop{font-size:.84em}
  #score{top:calc(var(--top) + 5em);right:var(--pad)}
 }
+#mac{width:min(23.73em,37cqw);margin-top:.84em}
+#mac a{color:#f7e0b5;text-decoration:none;display:flex;align-items:center;outline-offset:3px;white-space:nowrap}
+#mac #download{border:1px solid #e6c1819c;font-weight:600;gap:.72em;height:3.12em;letter-spacing:.012em;background:#061528b3;padding:0 1.59em}
+#download small{margin-left:auto;font:500 .82em Georgia,serif;letter-spacing:.052em}
+#mac #macNote{display:inline-block;margin-top:.89em;color:#d4d8de;font-size:.76em;letter-spacing:.012em}
+#mac #download:hover,#mac #download:focus-visible{border-color:#ffe0a3;background:#26374a}
+#mac #macNote:hover{text-decoration:underline;color:#fff}
+@container (max-height:510px){
+ #mac{width:min(28.56em,37cqw)}
+ #mac #download{font-size:1.12em;height:3.16em}
+ #mac #macNote{font-size:.91em}
+ #intro{top:46%}
+}
+@container (max-height:360px){
+ #mission{margin-bottom:.91em}
+ .flourish{display:none}
+ #mac{margin-top:.5em}
+ #mac #macNote{margin-top:.55em}
+}

@@ -113,6 +113,8 @@ for(let id of ['music','sfx'])$(id).onclick=()=>{pref.mute=false;pref[id]=!pref[
 $('sensitivity').oninput=e=>{pref.sensitivity=Number(e.target.value);save()};
 $('interact').onclick=()=>{queued|=hintBtn};
 window.addEventListener('keydown',e=>{
+ if(!g?.mode && e.target.closest?.('#mac a') && e.code==='Enter')return;
+ if(!g?.mode && e.code==='Tab')return;
  if(!ready||e.altKey||e.metaKey||e.ctrlKey)return;
  const k=e.code;
  if(!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','Space','Tab','Escape','KeyP','KeyM','KeyN','KeyF','KeyR','KeyC','KeyQ','KeyE','Digit1','Digit2','Digit3'].includes(k))return;
