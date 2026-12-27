@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eo pipefail
+cat src/{loch,project,sky,duel}.metal > data/engine.metal
+bin/moonward --preview 2>qa/play.log|ffmpeg -v error -y -f rawvideo -s 1920x1080 -pix_fmt bgra -framerate 30 -i - -pix_fmt rgb24 qa/new%d.png -vf 'scale=426:-2,tile=3x5' -frames:v 1 qa/many.png

@@ -1,0 +1,8 @@
+{
+  "dependencies": {
+    "@fontsource/noto-serif-kr": "^6.0.0",
+    "fflate": "^0.8.4",
+    "meshoptimizer": "^1.3.0",
+    "playwright": "^1.66.1"
+  }
+}

@@ -1,0 +1,11 @@
+set -eo pipefail
+cd "$(dirname "$0")"
+[ -s data/spires ] || { echo "Run python3 resources.py first." >&2; exit 1; }
+mkdir -p build public
+{ echo '#include <random>'; sed -n '/^namespace echo/,/^NSData/{ /^NSData/!p; };/^struct Footfall {/,/^};/p' src/echo.h; echo '}'; } > build/tones.h
+rustc -Awarnings --edition=2021 --crate-type staticlib -O src/arena.rs -o build/game.a
+clang++ -Isrc -Ibuild -std=c++20 -O2 src/model.cpp bake.cpp build/game.a -o build/bake
+build/bake
+node lod.mjs
+python3 pack.py data
+du -h public/*.bin

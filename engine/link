@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eo pipefail
+cat src/{loch,project,sky,duel}.metal >data/engine.metal
+rustc --edition 2021 --crate-type staticlib -O src/arena.rs -o bin/libarena.a
+clang++ -std=c++20 -O2 -fobjc-arc -framework Cocoa -framework Metal -framework MetalKit -framework QuartzCore -framework AVFoundation src/main.mm bin/model.o bin/libarena.a -o bin/moonward

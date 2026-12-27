@@ -1,0 +1,26 @@
+# Local build output
+/engine/data/
+/engine/public/
+/engine/bin/
+/engine/dist/
+/engine/wasm-root
+/engine/build/*
+!/engine/build/package.json
+!/engine/build/package-lock.json
+/engine/qa/*
+!/engine/qa/*.cjs
+/engine/*.mp4
+*.app/
+*.dSYM/
+node_modules/
+target/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+*.p12
+*.p8
+*.mobileprovision
+*.key
+*.pem
