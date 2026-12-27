@@ -1,0 +1,75 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>호그와트 서바이벌</title>
+<meta name="theme-color" content="#07101e"><link rel="icon" type="image/png" href="./hat.png">
+<link rel="preload" href="./serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css"></head>
+<body><div id="screen">
+<canvas id="view" aria-label="호그와트 성 전투 화면"></canvas>
+<svg class="library" xmlns="http://www.w3.org/2000/svg">
+<symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M4 15v5h5"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="10" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+<symbol id="parchment" viewBox="0 0 24 24"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/></symbol>
+<symbol id="ward" viewBox="0 0 40 40"><g id="antler"><path d="M18 21C16 12 1 20 4 4M14 16Q6 11 10 2m-1 7 4-4M17 18Q12 11 17 8M14 22 8 19q2 6 6 6"/></g><use href="#antler" transform="translate(40 0) scale(-1 1)"/><path d="M20 19q-10 1-4 9l2 7h4l2-7q6-8-4-9ZM17 25l1 2m5-2-1 2M18 32h4"/></symbol>
+<symbol id="dodge" viewBox="0 0 36 36"><path d="M5 8h12l8 10-8 10H5l9-10zM22 8l8 10-8 10M4 14h5M2 19h6M4 24h5"/></symbol>
+<symbol id="asc" viewBox="0 0 24 24"><path d="m5 14 7-7 7 7M6 18h12"/></symbol>
+<symbol id="next" viewBox="0 0 32 20"><path d="M2 10h28M21 2l9 8-9 8M15 6l5 4-5 4"/></symbol>
+</svg>
+<div id="cover">
+<div id="intro">
+<div class="eyebrow"><i></i>HOGWARTS SURVIVAL</div>
+<h1>호그와트 서바이벌</h1>
+<div class="flourish"><b></b><i></i><b></b></div>
+<div id="mission">디멘터를 물리치고, 빛을 따라 빗자루를 찾으세요.</div>
+<button id="start" class="gold" hidden>탐험 시작<svg><use href="#next"/></svg></button>
+<div id="load"><div id="line"><b></b></div><span id="loading">성문을 여는 중</span></div>
+<button class="gold" id="retry" hidden>다시 불러오기</button>
+</div>
+<div id="hints"><div class="desktop"><kbd>WASD</kbd> 이동 <kbd>마우스</kbd> 시점 <kbd>SPACE</kbd> 회피 <kbd>E</kbd> 패트로누스 <kbd>TAB</kbd> 지도</div><div class="mobile">왼손 이동　 ·　 오른손 시점　 ·　 지팡이 자동 공격</div></div>
+<div id="best"></div>
+</div>
+<div id="hud" hidden>
+<section id="stats"><div id="medal"><small>Lv.</small><strong id="level">1</strong></div><div class="meters">
+<div class="pair">정신력 <span id="hp"></span></div><div class="bar health"><i></i></div>
+<div class="pair">기억 조각 <span id="xp"></span></div><div class="bar xp"><i></i></div>
+<div class="pair" id="patron"></div><div class="bar patron"><i></i></div></div></section>
+<div id="middle"><h2 id="place"></h2><div id="wave"></div><div id="elites"></div><div id="warning"></div></div>
+<div id="score"></div><div id="crosshair"></div>
+<div id="hint"></div>
+<button id="mini" aria-label="지도 열기"><canvas id="radar" width="300" height="300"></canvas><small>Tab · 지도</small></button>
+<div id="stick" class="mobile"><i></i></div>
+<div id="actions">
+<button id="dodgeKey" data-btn="1"><svg><use href="#dodge"/></svg><strong></strong><span>회피</span></button>
+<button id="call" data-btn="2"><svg><use href="#ward"/></svg><strong></strong><span>패트로누스</span></button>
+</div>
+<button id="interact" hidden></button>
+<div id="vertical" class="mobile" hidden><button data-btn="16" aria-label="상승"><svg><use href="#asc"/></svg></button><button data-btn="32" aria-label="하강"><svg><use href="#asc"/></svg></button></div>
+<div id="map" hidden><div id="paper">
+<h2>호그와트 비밀 지도</h2><button id="closeMap" aria-label="지도 닫기">×</button>
+<canvas id="atlas" width="1280" height="720"></canvas><div id="legend"></div></div></div>
+<section id="cards" hidden><div id="up"></div><div id="options"></div></section>
+</div>
+<nav>
+<button id="sound" aria-label="소리"><svg><use href="#audio"/></svg></button>
+<button id="fullscreen" aria-label="전체화면"><svg><use href="#full"/></svg></button>
+<button id="chart" aria-label="지도" hidden><svg><use href="#parchment"/></svg></button>
+<button id="menu" aria-label="메뉴"><svg><use href="#settings"/></svg></button>
+</nav>
+<div id="shade" hidden><section id="dialog">
+<div class="eyebrow">HOGWARTS SURVIVAL</div>
+<h2 id="heading"></h2><div id="result"></div>
+<div id="settingsBox">
+<div>화질<button id="quality"></button></div>
+<div>효과음<button id="sfx"></button></div>
+<div>배경 음악<button id="music"></button></div>
+<div>시점 감도<input type="range" min="40" max="180" step="10" id="sensitivity" aria-label="시점 감도"></div>
+<div id="help"></div>
+</div>
+<button id="resume" class="gold"></button><button id="home">처음으로</button>
+</section></div>
+</div>
+<script type="module" src="./game.js"></script>
+</body></html>
