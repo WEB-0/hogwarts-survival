@@ -1,6 +1,6 @@
 import {racks,smooth} from './scene.js';
 const {sin,cos,PI,abs}=Math;
-export function map(canvas,g,path,mini=false){
+export function map(canvas,g,path,t,mini=false){
  const C=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
  const far=g.flying&&!mini,zoom=mini?(g.flying?1.8:7.8):far?1.59:3.17;
  const cx=mini?g.x:far?-43:-65,cy=mini?g.y:far?-24:15;
@@ -49,17 +49,18 @@ export function map(canvas,g,path,mini=false){
  pathLine([[-101,72],[-43,72]],brass,.5);shape(-72,72,9,9,grass,brass,true);
  for(let side of [-1,1])for(let k of [-1,0,1])dot(-72+k*6,72+side*41,3,'#e8ba78',null);
  if(!mini){
-   for(let [x,y,name] of [[16,30,'대연회장'],[31,-29,g.layer===2?'도서관':'현관 홀'],[5,-88,'대계단'],[-46,-51,'서쪽 안뜰'],[-165,-15,'검은 호수'],[-145,-48,'선착장'],[-72,88,'퀴디치 경기장']]){
-     if(!far||['대계단','서쪽 안뜰','선착장'].indexOf(name)<0)label(x,y,name);
-   }
-   if(g.level<10)label(-72,56,'Lv. 10 개방','#a8c5d7',18);
+   const places=[[16,30,t.zones[0]],[31,-29,g.layer===2?t.library:t.zones[1]],
+     [-165,-15,t.lake],[-72,88,t.zones[12]]];
+   if(!far)places.push([5,-88,t.zones[2]],[-46,-51,t.zones[7]],[-145,-48,t.dock]);
+   for(const [x,y,name] of places)label(x,y,name);
+   if(g.level<10)label(-72,56,t.unlock,'#a8c5d7',18);
  }
  if(path&&path.goal>=0)pathLine(path.points.slice(0,path.count).map(p=>[p.x,p.y]),'#ffc860',mini?.45:1.35,true);
  if(g.level>=10&&!g.owns)for(let [x,y] of racks){
    dot(x,y,mini?13:19,'#5f4422','#ffda82');
    C.save();C.translate(x,y);C.scale((mini?.66:1)/zoom,(mini?.66:1)/zoom);
    pathLine([[-5,-5],[11,11]],'#ffd57c',3.3);pathLine([[-10,-10],[-5,-5]],'#ffda83',8);C.restore();
-   if(!mini)label(x-15,y-8,'빗자루','#ffd57c',18);
+   if(!mini)label(x-15,y-8,t.broom,'#ffd57c',18);
  }
  if(mini)for(let a of g.drops)if(a.worth>0)dot(a.x,a.y,2.5,'#7cd9cb',null);
  for(let e of g.enemy)if(e.hp>0&&(g.flying||abs(e.z-g.ground)<8))dot(e.x,e.y,e.kind>=3?9:5,e.kind>=3?'#d497ff':'#ff7e6b','#431b24');
@@ -68,5 +69,5 @@ export function map(canvas,g,path,mini=false){
  C.beginPath();C.moveTo(0,17);C.lineTo(-11,-12);C.lineTo(0,-7);C.lineTo(11,-12);C.closePath();
  C.fillStyle='#faffff';C.shadowColor='#47cfff';C.shadowBlur=11;C.fill();C.restore();
  if(mini)label(cx,cy+119/zoom,'N','#edd7a9',21);
- else{label(cx+W*.43/zoom,cy+H*.4/zoom,'N ↑','#ecce93',24);label(cx-W*.4/zoom,cy+H*.4/zoom,far?'비행':(g.layer+1)+'층','#ecce93',22)}
+ else{label(cx+W*.43/zoom,cy+H*.4/zoom,'N ↑','#ecce93',24);label(cx-W*.4/zoom,cy+H*.4/zoom,far?t.flight:t.floor(g.layer+1),'#ecce93',22)}
 }

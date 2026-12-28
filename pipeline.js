@@ -115,7 +115,7 @@ export function programs(gl){
        const log=gl.getShaderInfoLog(sh);
        if(log)console.error(log.split('\n').slice(0,20).map(a=>a+' '+gl.getShaderSource(sh).split('\n')[+a.split(':')[2]-1]).join('\n'));
       }
-      throw Error('GPU 프로그램 오류 '+gl.getProgramInfoLog(p));
+      throw Error('shader',{cause:gl.getProgramInfoLog(p)});
     }
     gl.useProgram(p);gl.uniformBlockBinding(p,gl.getUniformBlockIndex(p,'Frame'),0);
     for(let k of 'lo span model motion role bones count shadows reflectOn'.split(' '))u[k]=gl.getUniformLocation(p,k);

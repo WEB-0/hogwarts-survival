@@ -1,8 +1,10 @@
 # 호그와트 서바이벌
 
-[**웹에서 플레이**](https://web-0.github.io/hogwarts-survival/)　·　[**Mac용 다운로드**](https://github.com/WEB-0/hogwarts-survival/releases/download/v4.3.0-mac/Hogwarts-Survival-4.3-macOS-arm64-local.zip)　·　[설치 안내와 체크섬](https://github.com/WEB-0/hogwarts-survival/releases/tag/v4.3.0-mac)
+[**웹에서 플레이**](https://web-0.github.io/hogwarts-survival/)　·　[**Play in English**](https://web-0.github.io/hogwarts-survival/?lang=en)　·　[**Mac용 다운로드**](https://github.com/WEB-0/hogwarts-survival/releases/download/v4.3.0-mac/Hogwarts-Survival-4.3-macOS-arm64-local.zip)　·　[설치 안내와 체크섬](https://github.com/WEB-0/hogwarts-survival/releases/tag/v4.3.0-mac)
 
 대연회장에서 검은 호수까지, 밀려오는 디멘터를 상대로 살아남으세요. 기억 조각을 모아 주문을 강화하고 은빛 사슴을 소환하세요. 레벨 10이 되면 퀴디치 경기장 앞에 있는 빗자루를 탈 수 있습니다.
+
+**English** · [Play in your browser](https://web-0.github.io/hogwarts-survival/?lang=en) on desktop or mobile. Use the language button on the title screen or in the pause menu. The downloadable Mac build is in Korean.
 
 ## 함께 개발하기
 

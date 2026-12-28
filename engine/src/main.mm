@@ -45,7 +45,7 @@ static void runPreview(bool demo,bool test=false){
    lake.report(g);
    core_reset(&g,1618,false);
  }
- constexpr int frames=3030;
+ constexpr int frames=150*30; // Full circuit and landing at the slower Nimbus cruise speed.
  echo::Replay replay(frames,r.readfile("lake.pcm"),r.readfile("drain.pcm"));
  FlightRun path;path.log=true;path.prepare(g,19);g.sounds=0;
  for(int j=0;j<frames;j++)@autoreleasepool{

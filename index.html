@@ -5,7 +5,7 @@
 <link rel="preload" href="./serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./style.css"></head>
 <body><div id="screen">
-<canvas id="view" aria-label="호그와트 성 전투 화면"></canvas>
+<canvas id="view" data-aria="view" aria-label="호그와트 성 전투 화면"></canvas>
 <svg class="library" xmlns="http://www.w3.org/2000/svg">
 <symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
 <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 9l6 6m0-6-6 6"/></symbol>
@@ -20,62 +20,80 @@
 </svg>
 <div id="cover">
 <div id="intro">
-<div class="eyebrow"><i></i>HOGWARTS SURVIVAL</div>
-<h1>호그와트 서바이벌</h1>
+<div class="eyebrow"><i></i><span data-text="eyebrow">HOGWARTS SURVIVAL</span></div>
+<h1 data-text="title">호그와트 서바이벌</h1>
 <div class="flourish"><b></b><i></i><b></b></div>
-<div id="mission">디멘터를 물리치고, 빛을 따라 빗자루를 찾으세요.</div>
-<button id="start" class="gold" hidden>탐험 시작<svg><use href="#next"/></svg></button>
+<div id="mission" data-text="mission">디멘터를 물리치고, 빛을 따라 빗자루를 찾으세요.</div>
+<button id="start" class="gold" hidden><span data-text="start">탐험 시작</span><svg><use href="#next"/></svg></button>
 <div id="load"><div id="line"><b></b></div><span id="loading">성문을 여는 중</span></div>
-<button class="gold" id="retry" hidden>다시 불러오기</button>
+<button class="gold" id="retry" data-text="retry" hidden>다시 불러오기</button>
 <div id="mac">
 <a id="download" href="https://github.com/WEB-0/hogwarts-survival/releases/download/v4.3.0-mac/Hogwarts-Survival-4.3-macOS-arm64-local.zip" aria-describedby="macNote">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13M7 10l5 5 5-5M3 15v5h18v-5"/></svg>
-Mac용 다운로드<small>81.5 MB</small>
+<span data-text="download">Mac용 다운로드</span><small>81.5 MB</small>
 </a>
-<a id="macNote" href="https://github.com/WEB-0/hogwarts-survival/releases/tag/v4.3.0-mac" target="_blank" rel="noopener">Apple Silicon · macOS 14 이상 · 미공증 테스트판 ↗</a>
+<a id="macNote" data-text="macNote" href="https://github.com/WEB-0/hogwarts-survival/releases/tag/v4.3.0-mac" target="_blank" rel="noopener">Apple Silicon · macOS 14 이상 · 미공증 테스트판 ↗</a>
 </div>
 </div>
-<div id="hints"><div class="desktop"><kbd>WASD</kbd> 이동 <kbd>마우스</kbd> 시점 <kbd>SPACE</kbd> 회피 <kbd>E</kbd> 패트로누스 <kbd>TAB</kbd> 지도</div><div class="mobile">왼손 이동　 ·　 오른손 시점　 ·　 지팡이 자동 공격</div></div>
+<div id="hints">
+ <div class="desktop">
+  <kbd>WASD</kbd><span data-text="move">이동</span>
+  <kbd data-text="mouse">마우스</kbd><span data-text="look">시점</span>
+  <kbd>SPACE</kbd><span data-text="dodge">회피</span>
+  <kbd>E</kbd><span data-text="patronus">패트로누스</span>
+  <kbd>TAB</kbd><span data-text="map">지도</span>
+ </div>
+ <div class="mobile" data-text="mobileIntro">왼손 이동　 ·　 오른손 시점　 ·　 지팡이 자동 공격</div>
+</div>
 <div id="best"></div>
 </div>
 <div id="hud" hidden>
 <section id="stats"><div id="medal"><small>Lv.</small><strong id="level">1</strong></div><div class="meters">
-<div class="pair">정신력 <span id="hp"></span></div><div class="bar health"><i></i></div>
-<div class="pair">기억 조각 <span id="xp"></span></div><div class="bar xp"><i></i></div>
+<div class="pair"><span data-text="will">정신력</span> <span id="hp"></span></div><div class="bar health"><i></i></div>
+<div class="pair"><span data-text="memories">기억 조각</span> <span id="xp"></span></div><div class="bar xp"><i></i></div>
 <div class="pair" id="patron"></div><div class="bar patron"><i></i></div></div></section>
 <div id="middle"><h2 id="place"></h2><div id="wave"></div><div id="elites"></div><div id="warning"></div></div>
 <div id="score"></div><div id="crosshair"></div>
 <div id="hint"></div>
-<button id="mini" aria-label="지도 열기"><canvas id="radar" width="300" height="300"></canvas><small>Tab · 지도</small></button>
+<button id="mini" data-aria="openMap" aria-label="지도 열기"><canvas id="radar" width="300" height="300"></canvas><small data-text="miniMap">Tab · 지도</small></button>
 <div id="stick" class="mobile"><i></i></div>
 <div id="actions">
-<button id="dodgeKey" data-btn="1"><svg><use href="#dodge"/></svg><strong></strong><span>회피</span></button>
-<button id="call" data-btn="2"><svg><use href="#ward"/></svg><strong></strong><span>패트로누스</span></button>
+<button id="dodgeKey" data-btn="1"><svg><use href="#dodge"/></svg><strong></strong><span data-text="dodge">회피</span></button>
+<button id="call" data-btn="2"><svg><use href="#ward"/></svg><strong></strong><span data-text="patronus">패트로누스</span></button>
 </div>
 <button id="interact" hidden></button>
-<div id="vertical" class="mobile" hidden><button data-btn="16" aria-label="상승"><svg><use href="#asc"/></svg></button><button data-btn="32" aria-label="하강"><svg><use href="#asc"/></svg></button></div>
+<div id="vertical" class="mobile" hidden><button data-btn="16" data-aria="ascend" aria-label="상승"><svg><use href="#asc"/></svg></button><button data-btn="32" data-aria="descend" aria-label="하강"><svg><use href="#asc"/></svg></button></div>
 <div id="map" hidden><div id="paper">
-<h2>호그와트 비밀 지도</h2><button id="closeMap" aria-label="지도 닫기">×</button>
+<h2 data-text="mapTitle">호그와트 비밀 지도</h2><button id="closeMap" data-aria="closeMap" aria-label="지도 닫기">×</button>
 <canvas id="atlas" width="1280" height="720"></canvas><div id="legend"></div></div></div>
 <section id="cards" hidden><div id="up"></div><div id="options"></div></section>
 </div>
 <nav>
-<button id="sound" aria-label="소리"><svg><use href="#audio"/></svg></button>
-<button id="fullscreen" aria-label="전체화면"><svg><use href="#full"/></svg></button>
-<button id="chart" aria-label="지도" hidden><svg><use href="#parchment"/></svg></button>
-<button id="menu" aria-label="메뉴"><svg><use href="#settings"/></svg></button>
+<button id="language" type="button">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.6"/><ellipse cx="12" cy="12" rx="4.2" ry="9.6"/><path d="M2.4 12h19.2M4.3 6.3q7.7 3.2 15.4 0M4.3 17.7q7.7-3.2 15.4 0"/></svg>
+ <span data-text="switchTo" lang="en">English</span>
+</button>
+<a id="github" href="https://github.com/WEB-0/hogwarts-survival" target="_blank" rel="noopener noreferrer" data-aria="repository" aria-label="GitHub에서 소스 보기 (새 탭)">
+ <svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38l-.01-1.49c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.17-.89-1.17-.72-.5.06-.49.06-.49.8.06 1.22.83 1.22.83.72 1.22 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.87.31-1.59.82-2.15-.08-.2-.35-1.02.08-2.12 0 0 .67-.21 2.2.82A7.64 7.64 0 0 1 8 3.74c.68 0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.17 1.92.08 2.12.52.56.83 1.28.83 2.15 0 3.08-1.88 3.75-3.66 3.95.29.25.54.74.54 1.49l-.01 2.31c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>
+ <span aria-hidden="true">GitHub · WEB-0/hogwarts-survival ↗</span>
+</a>
+<button id="sound" data-aria="mute" aria-label="소리"><svg><use href="#audio"/></svg></button>
+<button id="fullscreen" data-aria="fullscreen" aria-label="전체화면"><svg><use href="#full"/></svg></button>
+<button id="chart" data-aria="map" aria-label="지도" hidden><svg><use href="#parchment"/></svg></button>
+<button id="menu" data-aria="menu" aria-label="메뉴"><svg><use href="#settings"/></svg></button>
 </nav>
 <div id="shade" hidden><section id="dialog">
 <div class="eyebrow">HOGWARTS SURVIVAL</div>
 <h2 id="heading"></h2><div id="result"></div>
 <div id="settingsBox">
-<div>화질<button id="quality"></button></div>
-<div>효과음<button id="sfx"></button></div>
-<div>배경 음악<button id="music"></button></div>
-<div>시점 감도<input type="range" min="40" max="180" step="10" id="sensitivity" aria-label="시점 감도"></div>
+<div><span data-text="quality">화질</span><button id="quality"></button></div>
+<div><span data-text="effects">효과음</span><button id="sfx"></button></div>
+<div><span data-text="music">배경 음악</span><button id="music"></button></div>
+<div><span data-text="sensitivity">시점 감도</span><input type="range" min="40" max="180" step="10" id="sensitivity" data-aria="sensitivity" aria-label="시점 감도"></div>
+<div><span data-text="language">언어</span><button id="dialogLang" type="button" data-text="switchTo" lang="en">English</button></div>
 <div id="help"></div>
 </div>
-<button id="resume" class="gold"></button><button id="home">처음으로</button>
+<button id="resume" class="gold"></button><button id="home" data-text="home">처음으로</button>
 </section></div>
 </div>
 <script type="module" src="./game.js"></script>

@@ -4,7 +4,7 @@ import {camera,actors,add,dot,sub,scale,mat,rot,Z,clamp,smooth} from './scene.js
 const {abs,min,max,round,hypot,sin}=Math;
 export async function renderer(canvas,mobile,progress,quality=0){
  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});
- if(!gl)throw Error('WebGL 2를 지원하는 브라우저에서 열어주세요.');
+ if(!gl)throw Error('webgl');
  const hdr=!!gl.getExtension('EXT_color_buffer_float')||!!gl.getExtension('EXT_color_buffer_half_float');
  const ext=gl.getExtension('EXT_texture_filter_anisotropic');
  const get=programs(gl),T=gl.TEXTURE_2D,A=gl.TEXTURE_2D_ARRAY,B=gl.ARRAY_BUFFER,I=gl.ELEMENT_ARRAY_BUFFER,F=gl.FRAMEBUFFER;
@@ -32,7 +32,7 @@ export async function renderer(canvas,mobile,progress,quality=0){
    const chunk={a,kind,count,lo,span,half,center,type,source};packed.push(chunk);
    if(kind>=10&&kind<15)models[kind]=chunk;else chunks.push(chunk);
   }
-  if(i!==data.byteLength)throw Error('모델 데이터 오류');
+  if(i!==data.byteLength)throw Error('model');
  }
  let deer,poses;
  function bones(data){
@@ -94,7 +94,7 @@ export async function renderer(canvas,mobile,progress,quality=0){
    const size=n*(m.type===gl.UNSIGNED_SHORT?2:4);
    bind(I,new Uint8Array(detail,cursor,size));cursor+=(size+3)&~3;
  }
- if(cursor!==detail.byteLength)throw Error('원거리 모델 형식 오류');
+ if(cursor!==detail.byteLength)throw Error('model');
  detail=null;
  const pipe=get();
  const black=gl.createTexture();tex(4,black);gl.texImage2D(T,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));gl.generateMipmap(T);
@@ -108,7 +108,7 @@ export async function renderer(canvas,mobile,progress,quality=0){
    gl.framebufferRenderbuffer(F,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
    const dispose=()=>{gl.deleteTexture(color);gl.deleteRenderbuffer(depth);gl.deleteFramebuffer(f)};
    if(gl.checkFramebufferStatus(F)!==gl.FRAMEBUFFER_COMPLETE){
-      dispose();if(half)return make(w,h,false);throw Error('그래픽 메모리가 부족합니다.');
+      dispose();if(half)return make(w,h,false);throw Error('gpu');
    }
    return {color,f,w,h,dispose};
  }

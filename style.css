@@ -32,9 +32,9 @@ h1{font-size:4.45cqw;letter-spacing:-.053em;white-space:nowrap;margin:.24em 0 .3
 kbd{font:600 .81em -apple-system,Arial,sans-serif;border:1px solid #d3b98894;border-radius:3px;color:#ffedc9;padding:.46em .69em;margin-left:1em;letter-spacing:.047em;background:#0915259c}
 kbd:first-child{margin:0}#best{right:var(--pad);color:#ffdda1}
 nav{position:absolute;top:var(--top);right:var(--pad);display:flex;gap:.75em}
-nav button,#vertical button{width:max(2.55em,35px);height:max(2.55em,35px);border:1px solid var(--stroke);background:#04142699;color:#ffe5ae;border-radius:50%}
-nav button svg,#vertical svg{width:54%;height:54%}
-@media(hover:hover){button:hover{filter:brightness(1.17)}nav button:hover,#dialog button:not(.gold):hover,#options button:hover{background:#2f3f50;border-color:#f5d295}}
+nav button,nav a,#vertical button{width:max(2.55em,35px);height:max(2.55em,35px);border:1px solid var(--stroke);background:#04142699;color:#ffe5ae;border-radius:50%}
+nav svg,#vertical svg{width:54%;height:54%}
+@media(hover:hover){button:hover{filter:brightness(1.17)}nav button:hover,nav a:hover,#dialog button:not(.gold):hover,#options button:hover{background:#2f3f50;border-color:#f5d295}}
 #hud{pointer-events:none;background:linear-gradient(0deg,#000b1924,transparent 19%,transparent 80%,#000a1aa3);text-shadow:0 1px 4px #000}
 #hud button,#map{pointer-events:auto}
 #stats,#middle,#score,#mini,#stick,#actions,#cards,#vertical,#interact,#hint,#crosshair{position:absolute}
@@ -148,4 +148,44 @@ nav button svg,#vertical svg{width:54%;height:54%}
  .flourish{display:none}
  #mac{margin-top:.5em}
  #mac #macNote{margin-top:.55em}
+}
+
+/* Title controls share the same brass keyline as the sound and display buttons. */
+nav{align-items:center}
+nav :is(button,a):focus-visible{outline:2px solid #ffdf9c;outline-offset:3px}
+#language{width:auto;gap:.52em;padding:0 .97em;border-radius:3em;letter-spacing:.012em}
+#language svg{width:1.11em;height:1.11em}
+#language span{font-weight:600;font-size:max(12px,.88em)}
+#github{display:grid;place-items:center;text-decoration:none;position:relative}
+#github svg{fill:currentColor;stroke:none;width:56%;height:56%}
+#github span{position:absolute;top:calc(100% + .72em);right:0;background:#061425f5;border:1px solid var(--stroke);border-radius:.45em;padding:.62em .96em;font-size:max(11px,.78em);white-space:nowrap;pointer-events:none;visibility:hidden}
+#github:focus-visible span{visibility:visible}
+@media (hover:hover){#github:hover span{visibility:visible}}
+html:lang(en) #screen{--serif:Georgia,"Times New Roman",serif}
+html:lang(en) h1{font-weight:500;font-size:4.65cqw;letter-spacing:-.028em}
+html:lang(en) #intro .eyebrow{font-size:min(1.04cqw,2.1cqh);letter-spacing:.24em}
+html:lang(en) #mission,#mission.error{white-space:normal;line-height:1.45;max-width:40cqw}
+html:lang(en) #options b{white-space:normal;line-height:1.1}
+html:lang(en) #options button{min-width:0}
+html:lang(en) #options small{margin-top:.28em}
+#dialog{overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+@container (max-height:510px){
+ #settingsBox>div:not(#help){height:2.72em}
+ #help{line-height:1.48}
+ html:lang(en) #mission{font-size:1.04em}
+ html:lang(en) #mac #macNote{font-size:.87em}
+}
+@container (max-width:700px){
+ #language{padding:0 .78em}
+ html:lang(en) #mac #download{font-size:1.03em;padding:0 1.13em}
+ html:lang(en) #intro .eyebrow{font-size:1.24cqw;letter-spacing:.19em}
+ html:lang(en) #options button{height:6.6em;padding:.5em}
+ html:lang(en) #options b{font-size:.98em}
+ html:lang(en) #help{font-size:.87em}
+}
+@container (max-height:360px){
+ #settingsBox>div:not(#help){height:2.57em}
+ #dialog{padding:1em 2em}
+ #home{margin-top:.2em}
+ #help{line-height:1.35}
 }

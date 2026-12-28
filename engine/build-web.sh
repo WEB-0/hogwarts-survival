@@ -14,7 +14,7 @@ case "${1:-}" in
 esac
 [[ -s data/spires ]] || { echo "Run python3 engine/resources.py from the repository root first." >&2; exit 1; }
 mkdir -p build public qa
-cp ../{index.html,style.css,audio.js,core.js,game.js,map.js,pipeline.js,render.js,scene.js} public/
+cp ../{index.html,style.css,audio.js,core.js,game.js,i18n.js,map.js,pipeline.js,render.js,scene.js} public/
 npm ci --prefix build --no-audit --no-fund --ignore-scripts
 cp build/node_modules/fflate/esm/browser.js public/unzip.js
 cp build/node_modules/fflate/LICENSE public/fflate-license.txt

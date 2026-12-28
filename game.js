@@ -1,3 +1,4 @@
+import {locales} from './i18n.js';
 import {loadCore} from './core.js';
 import {renderer} from './render.js';
 import {soundboard} from './audio.js';
@@ -11,10 +12,10 @@ const pref={quality:0,sensitivity:100,mute:false,music:true,sfx:true,best:0};
 try{Object.assign(pref,JSON.parse(localStorage.getItem('castle.4.3')))}catch{}
 function save(){try{localStorage.setItem('castle.4.3',JSON.stringify(pref))}catch{}}
 const clock=t=>[Math.floor(t/60),Math.floor(t%60)].map(i=>String(i).padStart(2,'0')).join(':');
-const names=['대연회장','현관 홀','대계단','움직이는 계단','회랑','동쪽 계단','도서관 금서 구역','서쪽 안뜰','호수 계단','검은 호숫가','호그와트 선착장','경기장 돌다리','퀴디치 경기장','호숫가 계단','퀴디치 경기장 상공','검은 호수 상공','호그와트 상공'];
-const spells=[['행복한 기억','자동 공격 피해량 +0.51'],['무언 주문','주문 간격 17% 단축'],['제미니오','동시 공격 대상 +1'],['덤블도어의 군대','연쇄 공격 대상 +1'],['파이어볼트','이동 속도 ↑  ·  회피 대기 ↓'],['루핀의 초콜릿','정신력 최대 +24  ·  회복 +36'],['그리핀도르의 용기','수호 시간 +3초  ·  피해 +1'],['아씨오','수집 반경 +2.3 m']];
-const lords=['검은 호수의 망령','금지된 숲의 추적자','아즈카반의 간수장','아즈카반의 군주'];
-const attacks=['디멘터의 키스   ·   원 밖으로','서리의 창   ·   푸른 선 밖으로','절망의 고리   ·   중앙이나 바깥으로','심연의 십자   ·   대각선으로'];
+const requested=new URLSearchParams(location.search).get('lang');
+const validLanguage=lang=>lang==='en'||lang==='ko';
+let lang=validLanguage(requested)?requested:validLanguage(pref.lang)?pref.lang:'ko';
+let t=locales[lang], progress=null, failure=null;
 const sound=soundboard(pref);
 let mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>1;
 let rotated=false,w,h,game,g,graphics,ready=false,atlas=false,dialog=false,live=false,stopped=false;
@@ -48,26 +49,58 @@ function clearInput(){
  keys.clear();pointers.clear();queued=0;look=joy=null;moveX=moveY=0;
  $('stick').style.cssText='';$('stick').firstElementChild.style.transform='';
 }
+function showProgress(){
+ const phase=progress===null?2:progress<34?0:progress<79?1:2;
+ txt('loading',t.loading[phase]+(progress===null?'':'   '+progress+'%'));
+}
+function translate(){
+ t=locales[lang];
+ document.documentElement.lang=lang;
+ document.title=t.title;
+ for(const el of document.querySelectorAll('[data-text]'))el.textContent=t[el.dataset.text];
+ for(const el of document.querySelectorAll('[data-aria]'))el.setAttribute('aria-label',t[el.dataset.aria]);
+ for(const el of document.querySelectorAll('[data-text="switchTo"]'))el.lang=lang==='ko'?'en':'ko';
+ lastBoss=lastMenu='';lastMap=-1;
+ if(failure)txt('mission',t.errors[failure]);
+ showProgress();
+ settings();
+ if(ready){
+   panels();
+   if(g.mode===3)hud(broomRoute());
+ }
+}
+function switchLanguage(){
+ lang=lang==='ko'?'en':'ko';
+ pref.lang=lang;
+ // A shared ?lang=en link should not undo a manual switch on reload.
+ if(validLanguage(requested)){
+   const url=new URL(location.href);url.searchParams.set('lang',lang);
+   try{history.replaceState(history.state,'',url)}catch{}
+ }
+ translate();
+}
+$('language').onclick=$('dialogLang').onclick=switchLanguage;
 function settings(){
- icon('sound',pref.mute?'mute':'audio');txt('quality',['자동 조절','고화질','균형','절전'][pref.quality]+'  ›');
- txt('sfx',pref.sfx?'켜짐':'꺼짐');txt('music',pref.music?'켜짐':'꺼짐');
+ icon('sound',pref.mute?'mute':'audio');txt('quality',t.qualities[pref.quality]+'  ›');
+ txt('sfx',pref.sfx?t.on:t.off);txt('music',pref.music?t.on:t.off);
  $('sensitivity').value=pref.sensitivity;
- txt('best',pref.best?'최장 생존  '+clock(pref.best):'');
+ txt('best',pref.best?t.best+'  '+clock(pref.best):'');
  sound.apply();save();
 }
 function panels(){
  const title=g.mode===0,lost=g.mode===4;live=!dialog&&g.mode===1;
  screenBox.classList.toggle('playing',live);
+ $('cover').inert=dialog;$('hud').inert=dialog;document.querySelector('nav').inert=dialog;
  show('hud',!title&&!lost);show('cover',title);show('shade',dialog);show('map',atlas&&live);
- show('sound',title);show('fullscreen',!!document.fullscreenEnabled&&(title||!mobile));
+ show('language',title);show('github',title);show('sound',title);show('fullscreen',!!document.fullscreenEnabled&&(title||!mobile));
  show('chart',live);icon('menu',title?'settings':'pause');
  if(!live){clearInput();release()}
  if(!dialog)return;
- txt('heading',lost?'수호의 끝':title?'게임 설정':'일시 정지');
+ txt('heading',lost?t.lost:title?t.settings:t.paused);
  show('settingsBox',!lost);show('result',lost);show('home',!title);
- txt('result',lost?'생존 '+clock(g.time)+'　·　Lv. '+g.level+'　·　퇴치 '+g.kills+'마리':'');
- txt('resume',lost?'다시 도전':title?'확인':'계속하기');
- txt('help',mobile?'왼쪽 이동  ·  오른쪽 드래그로 시점 조절\n회피와 수호 주문을 누르고, 강화 카드를 탭하세요.\n빗자루 탑승 후 화살표를 길게 누르면 상승·하강합니다.':'WASD 이동  ·  마우스 시점  ·  Space 회피  ·  E 수호\nQ 계단 회전  ·  Tab 지도  ·  1~3 강화  ·  R 빗자루\n비행 중 Space 상승  ·  C 하강  ·  Q 회피  ·  F 전체 화면');
+ txt('result',lost?t.result(clock(g.time),g.level,g.kills):'');
+ txt('resume',lost?t.again:title?t.done:t.resume);
+ txt('help',mobile?t.touchHelp:t.help);
 }
 function start(title=false){
  sound.unlock();clearInput();game.reset(title);atlas=dialog=false;lastMenu=lastBoss='';lastMap=-1;
@@ -96,11 +129,11 @@ function cards(){
  show('cards',g.pending>0);if(!g.pending){lastMenu='';return}
  const key=[g.pending,g.level,g.choices[0],g.choices[1],g.choices[2],mobile].join();
  if(key===lastMenu)return;
- lastMenu=key;txt('up','주문 강화  ·  '+g.pending+'회 남음');
+ lastMenu=key;txt('up',t.upgrade(g.pending));
  [...$('options').children].forEach((b,k)=>{
-    const item=g.choices[k],skill=spells[item];
+    const item=g.choices[k],skill=t.spells[item];
     b.firstElementChild.textContent=(mobile?'':(k+1)+'   ')+skill[0];
-    b.lastElementChild.textContent=item===6?'은빛 사슴  '+game.e.ward_duration(g.skills[6])+'초 → '+game.e.ward_duration(g.skills[6]+1)+'초':skill[1];
+    b.lastElementChild.textContent=item===6?t.stag+'  '+game.e.ward_duration(g.skills[6])+t.sec+' → '+game.e.ward_duration(g.skills[6]+1)+t.sec:skill[1];
  });
 }
 $('start').onclick=()=>start();$('home').onclick=()=>start(true);$('resume').onclick=$('menu').onclick=menu;
@@ -113,8 +146,8 @@ for(let id of ['music','sfx'])$(id).onclick=()=>{pref.mute=false;pref[id]=!pref[
 $('sensitivity').oninput=e=>{pref.sensitivity=Number(e.target.value);save()};
 $('interact').onclick=()=>{queued|=hintBtn};
 window.addEventListener('keydown',e=>{
- if(!g?.mode && e.target.closest?.('#mac a') && e.code==='Enter')return;
- if(!g?.mode && e.code==='Tab')return;
+ if((!g?.mode||dialog)&&e.code==='Tab')return;
+ if((!g?.mode||dialog)&&e.target.closest?.('a,button,input')&&['Enter','Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))return;
  if(!ready||e.altKey||e.metaKey||e.ctrlKey)return;
  const k=e.code;
  if(!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','Space','Tab','Escape','KeyP','KeyM','KeyN','KeyF','KeyR','KeyC','KeyQ','KeyE','Digit1','Digit2','Digit3'].includes(k))return;
@@ -199,46 +232,47 @@ function step(dt){
  }
 }
 function meter(sel,value){document.querySelector(sel+' i').style.transform='scaleX('+clamp(value)+')'}
+function broomRoute(){return g.level>=10&&!g.owns&&!g.flying?game.route():null}
 function hud(route){
  txt('level',g.level);txt('hp',Math.ceil(g.hp)+' / '+g.maxhp);txt('xp',g.xp+' / '+g.need);
  meter('.health',g.hp/g.maxhp);meter('.xp',g.xp/g.need);
  show('patron',g.nova>0);document.querySelector('.patron').hidden=g.nova<=0;
- if(g.nova>0){txt('patron','은빛 사슴   '+g.nova.toFixed(1)+'초');meter('.patron',g.nova/game.e.ward_duration(g.skills[6]))}
- txt('place',!g.flying&&Math.hypot(g.x+70.95,g.y-9.28)<4.3?'경기장 돌다리':g.zone===4?(g.x<0?'슬리데린 회랑':'래번클로 회랑'):g.zone===8&&Math.abs(g.x+91)<3.35?'돌다리':names[g.zone]);
- txt('wave',(g.flying?'비행   ·   '+Math.round(g.ground+19)+' m   ·   ':'')+'습격 '+g.wave+'차   ·   '+clock(g.time));
- txt('score','디멘터 '+g.kills+'마리 퇴치');
+ if(g.nova>0){txt('patron',t.stag+'   '+g.nova.toFixed(1)+t.sec);meter('.patron',g.nova/game.e.ward_duration(g.skills[6]))}
+ txt('place',!g.flying&&Math.hypot(g.x+70.95,g.y-9.28)<4.3?t.zones[11]:g.zone===4?(g.x<0?t.west:t.east):g.zone===8&&Math.abs(g.x+91)<3.35?t.stone:t.zones[g.zone]);
+ txt('wave',(g.flying?t.flight+'   ·   '+Math.round(g.ground+19)+' m   ·   ':'')+t.wave(g.wave)+'   ·   '+clock(g.time));
+ txt('score',t.score(g.kills));
  const bosses=g.duel.filter(a=>a.boss>=0),bossKey=bosses.map(a=>a.phase+':'+a.boss).join();
  if(lastBoss!==bossKey||!bosses.length&&$('elites').childElementCount){
-   $('elites').innerHTML=bosses.map(a=>'<div class="elite">'+lords[a.phase]+'<div class="bar"><i></i></div></div>').join('');lastBoss=bossKey;
+   $('elites').innerHTML=bosses.map(a=>'<div class="elite">'+t.lords[a.phase]+'<div class="bar"><i></i></div></div>').join('');lastBoss=bossKey;
  }
  let warn='';
  bosses.forEach((a,i)=>{
    const e=g.enemy[a.boss];
    $('elites').children[i].querySelector('i').style.transform='scaleX('+clamp(e.hp/e.limit)+')';
-   if(a.windup>0&&(!warn||game.e.exposed(game.w,g.duel.indexOf(a))))warn=attacks[a.pattern]+'   '+a.windup.toFixed(1)+'초';
+   if(a.windup>0&&(!warn||game.e.exposed(game.w,g.duel.indexOf(a))))warn=t.attacks[a.pattern]+'   '+a.windup.toFixed(1)+t.sec;
  });
- if(!bosses.length&&g.next_boss>g.time&&g.next_boss-g.time<5)warn='정예 디멘터 접근 중   '+Math.ceil(g.next_boss-g.time)+'초';
- if(g.perfect>.55)warn='완벽한 회피';
+ if(!bosses.length&&g.next_boss>g.time&&g.next_boss-g.time<5)warn=t.incoming+'   '+Math.ceil(g.next_boss-g.time)+t.sec;
+ if(g.perfect>.55)warn=t.perfect;
  txt('warning',warn);
  for(let [id,cd,k] of [['dodgeKey',g.dash,g.flying?'Q':'Space'],['call',g.shock,'E']]){
     const b=$(id);b.classList.toggle('busy',cd>.01);b.querySelector('strong').textContent=cd>.01?cd.toFixed(1):'';
-    b.lastElementChild.textContent=(mobile?'':k+' · ')+(id==='call'?'패트로누스':'회피');
+    b.lastElementChild.textContent=(mobile?'':k+' · ')+(id==='call'?t.patronus:t.dodge);
  }
  show('vertical',!!g.flying);
  const ride=game.broom();let hint='',btn='',key='';hintBtn=0;
- if(ride>0&&ride<4){btn=ride===3?'착륙':ride===2?'빗자루 부르기':'님부스 2000 탑승';key='R';hintBtn=8}
- else if(g.flying)hint=g.blocked>0?'빈 착륙 지점으로 이동하세요':ride===4?'낮게 내려가면 착륙할 수 있습니다':mobile?'화살표로 고도 조절':'Space 상승   ·   C 하강   ·   Q 회피';
- else if(g.zone===2||g.zone===3){btn=g.swing>0&&g.swing<1?'계단 회전 중':'계단 회전';key='Q';hintBtn=4}
- else if(route&&route.goal>=0)hint=route.wait>=0?'계단이 연결되길 기다리세요':'빛을 따라 빗자루로   ·   '+Math.ceil(route.metres)+' m';
- else if(g.zone===1&&Math.abs(g.y+35)<4)hint='서쪽 회랑을 지나면 안뜰이 나옵니다';
- else if(g.zone===11||g.zone===13)hint='Lv. 10에 퀴디치 경기장이 열립니다';
- else if(g.time<5)hint=mobile?'왼쪽 이동   ·   오른쪽 시점   ·   자동 공격':(!document.pointerLockElement?'화면을 클릭하거나 드래그해 시점을 조절하세요':'자동 공격   ·   E 은빛 사슴 소환');
+ if(ride>0&&ride<4){btn=t.ride[ride];key='R';hintBtn=8}
+ else if(g.flying)hint=g.blocked>0?t.blocked:ride===4?t.lower:mobile?t.altitude:t.flyKeys;
+ else if(g.zone===2||g.zone===3){btn=g.swing>0&&g.swing<1?t.turning:t.rotate;key='Q';hintBtn=4}
+ else if(route&&route.goal>=0)hint=route.wait>=0?t.wait:t.follow+'   ·   '+Math.ceil(route.metres)+' m';
+ else if(g.zone===1&&Math.abs(g.y+35)<4)hint=t.courtyard;
+ else if(g.zone===11||g.zone===13)hint=t.locked;
+ else if(g.time<5)hint=mobile?t.touch:(!document.pointerLockElement?t.aim:t.auto);
  show('interact',!!btn&&!atlas);txt('interact',(mobile?'':key+'   ')+btn);
  txt('hint',atlas?'':hint);
  cards();
  if(g.time-lastMap>.067||lastMap<0){
-    if(!mobile)map($('radar'),g,route,true);
-    if(atlas){map($('atlas'),g,route);txt('legend',route?'황금빛 길   ·   빗자루까지 '+Math.ceil(route.metres)+' m':'흰색 화살표  나의 위치     붉은 점  디멘터     보라색 점  정예')}
+    if(!mobile)map($('radar'),g,route,t,true);
+    if(atlas){map($('atlas'),g,route,t);txt('legend',route?t.trail(Math.ceil(route.metres)):t.legend)}
     lastMap=g.time;
  }
 }
@@ -249,7 +283,7 @@ function frame(now){
  if(!live&&last&&dt<(dialog?1/12:1/31)){requestAnimationFrame(frame);return}
  last=now;
  if(live)step(dt);else if(!dialog)titleTime+=dt;
- const route=g.level>=10&&!g.owns&&!g.flying?game.route():null;
+ const route=broomRoute();
  if(g.mode&&g.mode!==4)hud(route);
  sound.update(g);graphics.render(game,g.mode?g.time:titleTime,w,h,pref.quality,route);
  if(live&&!pref.quality){
@@ -261,13 +295,15 @@ function frame(now){
 }
 function fail(e){
  stopped=true;sound.hide();console.error(e);show('start',false);show('cover',true);show('retry',true);show('load',false);show('shade',false);show('hud',false);
- txt('mission','불러오기 실패 · '+(e?.message||'네트워크 상태를 확인하세요.').slice(0,74));ready=false;live=false;
+ failure=Object.hasOwn(t.errors,e?.message)?e.message:'network';
+ ready=false;live=false;dialog=false;$('cover').inert=false;document.querySelector('nav').inert=false;
+ show('github',true);show('language',true);show('chart',false);$('mission').classList.add('error');txt('mission',t.errors[failure]);
 }
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fail(Error('그래픽 메모리를 다시 불러오세요.'))});
-settings();
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fail(Error('context'))});
+translate();
 try{
  [game,graphics]=await Promise.all([loadCore(),renderer(cv,mobile,n=>{
-  document.querySelector('#line b').style.width=n+'%';txt('loading',(n<34?'마법 준비 중':n<79?'호그와트 불러오는 중':'성문을 여는 중')+'   '+n+'%');
+  document.querySelector('#line b').style.width=n+'%';progress=n;showProgress();
  },pref.quality)]);
  g=game.g;panels();frame(performance.now());ready=true;
  show('load',false);show('start',true);

@@ -612,11 +612,12 @@ impl World {
                 let lift = if self.takeoff > 0.
                     && flight::RACKS.iter().any(|r| (*r - self.pos).len() < 6.)
                 {
-                    ((0.53 - self.takeoff) / 0.36).clamp(0., 1.)
+                    let u = ((0.53 - self.takeoff) / 0.42).clamp(0., 1.);
+                    u * u * (3. - 2. * u)
                 } else {
                     1.
                 };
-                (23. + self.skills[4] as f32) * lift
+                (flight::CRUISE + 0.7 * self.skills[4] as f32) * lift
             } else {
                 5.8 + 0.68 * self.skills[4] as f32
             }) * if self.chill > 0. { 0.68 } else { 1. };
@@ -630,10 +631,16 @@ impl World {
         if buttons & 2 != 0 && self.shock <= 0. {
             self.pulse();
         }
-        self.vel = self.vel
-            + (target - self.vel) * (dt * if self.flying != 0 { 5.2 } else { 16. }).min(1.);
+        let response = if self.flying == 0 {
+            16.
+        } else if mv.len() < 0.01 {
+            7.2 // Brake promptly after releasing a key or lifting a thumb.
+        } else {
+            4.2
+        };
+        self.vel = self.vel + (target - self.vel) * (dt * response).min(1.);
         let speed = if self.dodge > 0. {
-            self.dir * if self.flying != 0 { 52. } else { 27. }
+            self.dir * if self.flying != 0 { flight::DODGE } else { 27. }
         } else {
             self.vel
         };
@@ -756,11 +763,11 @@ impl World {
             let mut speed = [2.08, 3.45, 1.57, 2.3, 3.24][e.kind as usize]
                 * (1. + self.time.min(330.) * 0.58 * 0.0038);
             speed *= 1. + 0.085 * pressure;
+            let lunging = e.kind == 1 && (e.age + e.phase) % 3.1 < 0.55;
             if self.flying != 0 {
-                speed = (speed * 3.5 + 0.63 * self.vel.len()).min(34.5);
-            }
-            if e.kind == 1 && (e.age + e.phase) % 3.1 < 0.55 {
-                speed *= 1.7
+                speed = flight::pursuit_speed(speed, self.vel.len(), lunging);
+            } else if lunging {
+                speed *= 1.7;
             }
             if casting {
                 speed *= 0.14;
@@ -796,7 +803,8 @@ impl World {
                 } else {
                     self.ground.max(h)
                 };
-                e.floor += (aim - e.floor).clamp(-dt * 21., dt * 21.);
+                let climb = dt * flight::PURSUIT_CLIMB;
+                e.floor += (aim - e.floor).clamp(-climb, climb);
                 e.floor = e.floor.max(flight::roof(e.p) + 0.58);
             } else {
                 let dz = (e.next_z - e.floor).clamp(-dt * 3.9, dt * 3.9);
@@ -1145,7 +1153,12 @@ mod expansion {
             for _ in 0..85 {
                 g.tick(1. / 120., 0., 1., 16);
             }
-            assert!(g.ground > 11. && (g.pos - p).len() > 6.);
+            let travel = (g.pos - p).len();
+            assert!(g.ground > 11. && (4.0..6.0).contains(&travel), "lift {}, travel {travel}", g.ground);
+            for _ in 0..100 {
+                g.tick(1. / 120., 0., 1., 16);
+            }
+            assert!((g.pos - p).len() > 13., "must clear the entrance");
         }
     }
     #[test]
@@ -1201,6 +1214,29 @@ mod expansion {
         g.ground = 6.;
         assert!(!h.marked(&g));
     }
+    #[test]
+    fn nimbus_cruise_braking_and_air_pursuit() {
+        let mut g = run();
+        g.level = 10;
+        g.pos = flight::RACKS[0];
+        g.mount();
+        g.imm = 10.;
+        for _ in 0..360 {
+            g.tick(1. / 120., 0., 1., 16);
+        }
+        assert!((14.9..=15.).contains(&g.vel.len()));
+        assert!((11.9..=12.).contains(&g.vz));
+        let start = g.pos;
+        for _ in 0..60 {
+            g.tick(1. / 120., 0., 0., 0);
+        }
+        assert!(g.vel.len() < 0.5 && (g.pos - start).len() < 2.1);
+        let normal = flight::pursuit_speed(2.08, 15., false);
+        let fast = flight::pursuit_speed(3.45, 15., true);
+        assert!(normal < 15. && fast > 15. && fast <= 22.);
+        assert_eq!(flight::pursuit_speed(7., 18., true), 22.);
+    }
+
     #[test]
     fn air_combat_and_landing() {
         let mut g = run();

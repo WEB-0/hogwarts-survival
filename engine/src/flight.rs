@@ -25,6 +25,19 @@ pub fn locked(q: V) -> bool {
         || (q.y >= 11.48 && q.y <= 24. && (q.x + 72.).abs() < 5.)
         || (q.x >= -108.5 && q.x < -96. && (q.y - 72.).abs() < 4.1)
 }
+// Flight speeds in metres per second, independent of the combat clock.
+pub const CRUISE: f32 = 15.;
+pub const DODGE: f32 = 34.;
+pub const CLIMB: f32 = 12.;
+pub const PURSUIT_CLIMB: f32 = 13.5;
+pub const PURSUIT_MAX: f32 = 22.;
+
+pub fn pursuit_speed(base: f32, rider: f32, lunging: bool) -> f32 {
+    // Apply the cap after the fast variant's lunge, even late in a run.
+    let chase = 2.15 * base + 0.55 * rider;
+    (chase * if lunging { 1.4 } else { 1. }).min(PURSUIT_MAX)
+}
+
 pub const RACKS: [V; 2] = [V { x: -70.95, y: 9.28 }, V { x: -111., y: 73.38 }];
 fn sky_clear(p: V, z: f32, q: V, h: f32) -> bool {
     let n = ((q - p).len() * 2.1).ceil() as i32;
@@ -95,7 +108,7 @@ impl World {
             }
             self.owns = 1;
             self.flying = 1;
-            self.vz = 5.;
+            self.vz = 4.;
             self.takeoff = 1.15;
             self.stair = -1;
             self.layer = 0;
@@ -142,9 +155,9 @@ impl World {
         let down = (buttons & 32 != 0) as i32;
         self.takeoff = (self.takeoff - dt).max(0.);
         let target = if self.takeoff > 0. {
-            11.
+            9.7
         } else {
-            (up - down) as f32 * 18.
+            (up - down) as f32 * CLIMB
         };
         self.vz += (target - self.vz) * (dt * 7.).min(1.);
         self.ground = (self.ground + self.vz * dt).clamp(roof(self.pos) + 0.72, 158.);

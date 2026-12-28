@@ -35,6 +35,7 @@ game.js
 grounds.bin
 hart.bin
 hat.png
+i18n.js
 index.html
 lake.mp3
 lamps.bin
